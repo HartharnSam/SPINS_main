@@ -30,7 +30,8 @@ namespace Transformer {
          /* Set the reference counter */
          refcount = new int(1);        
          communicator = c;
-
+		 // fprintf(stdout, "szx = %d, szy = %d, szz = %d, Ttx = %d, Tty = %d, Ttz = %d", szx, szy, szz, Ttx, Tty, Ttz);
+		
          /* If one of the input array sizes is 1, then there really isn't
             a sensible transform */
          if (sx == 1) Tx = NONE;

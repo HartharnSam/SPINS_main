@@ -8,7 +8,7 @@ include VERSION
 
 
 # Compile with debugging flags
-DEBUG?=false
+DEBUG?=true
 # Compile with optimizations
 OPTIM?=true
 # Compile with extra optimizations that may require significantly

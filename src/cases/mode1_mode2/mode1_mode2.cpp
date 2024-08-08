@@ -1,3 +1,5 @@
+/* cases/mode1_mode2/mode1_mode2.cpp */
+/* cases/mode1_mode2/mode1_mode2.cpp */
 /* Script for the formation of a mode-1, mode-2 ISWs or a gravity current with:
  * zero initial velocity
  * density stratification (not salt/temp)
