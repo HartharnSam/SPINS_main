@@ -1,3 +1,4 @@
+/* cases/kh_billow/kh_billow.cpp */
 /* Script for the formation of a Kelvin-Helmholtz billow
  * without topography */
 
@@ -69,10 +70,8 @@ bool compute_BPE;               // Compute background potential energy?
 bool compute_internal_to_BPE;   // Compute BPE gained from internal energy?
 bool compute_stresses_top;      // Compute top surface stresses?
 bool compute_stresses_bottom;   // Compute bottom surface stresses?
-bool compute_point_ts = true;
 bool write_pressure;            // Write the pressure field?
 int iter = 0;                   // Iteration counter
-double x_loc = 0.5;
 
 // Maximum squared buoyancy frequency
 double N2_max;
@@ -84,8 +83,8 @@ class userControl : public BaseCase {
         // Grid and topography arrays
         Array<double,1> xx, yy, zz;     // 1D grid vectors
         DTArray *Hprime;                // derivative of topography vector
-		
-//		z_locs = 0.1, 0.15, 0.2;         // Arrays and operators for derivatives
+        
+		// Arrays and operators for derivatives
         Grad * gradient_op;
         DTArray *temp1, *dxdydz;
 
@@ -95,12 +94,6 @@ class userControl : public BaseCase {
         double comp_duration;   // clock time since computation began
         double clock_time;      // current clock time
 
-		int z_loc_size = 3;
-		blitz::Array<double,1> z_locs(z_loc_size);
-		z_locs(0) = 0.1; 
-		z_locs(1) = 0.15;
-		z_locs(2) = 0.2;
-		
         // Size of domain
         double length_x() const { return Lx; }
         double length_y() const { return Ly; }
@@ -124,7 +117,6 @@ class userControl : public BaseCase {
         double get_diffusivity(int t_num) const {
             return kappa_rho;
         }
-		
 		
         // Temporal parameters
         double init_time() const { return initial_time; }
@@ -362,9 +354,6 @@ class userControl : public BaseCase {
             if ( compute_stresses_bottom ) {
                 stresses_bottom(u, v, w, *Hprime, *temp1, gradient_op, grid_type, mu, time, iter, restarting);
             }
-			if ( compute_point_ts ) {
-				point_ts(*tracers[RHO], xx, zz, z_locs, x_loc, time, iter, restarting);
-			}
             /* Write to disk if at correct time */
             if ((time - next_plot) > -1e-6) {
                 plot_number++;
