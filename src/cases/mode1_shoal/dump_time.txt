@@ -1,0 +1,4 @@
+The dump 'time' was:
+0
+The dump index was:
+0

@@ -1,3 +1,4 @@
+/* cases/kh_billow/kh_billow.cpp */
 /* Script for the formation of a Kelvin-Helmholtz billow
  * without topography */
 
@@ -36,10 +37,10 @@ const int RHO = 0;              // index for rho
 
 // Problem parameters
 double delta_u;                 // horizontal velocity difference (m/s)
-double dz_u;                    // Width of mixed region (m)
+double dz_u;                    // Width of shear region (m)
 double u_loc;                   // location of the center of shear (m)
-double dz_rho;                  // location of the center of the pycnocline (m)
-double rho_loc;                 // density pycnocline width (m)
+double dz_rho;                  // density pycnocline width (m)
+double rho_loc;                 // location of the center of the pycnocline (m)
 double delta_rho;               // density difference between different layers (% of reference density)
 double rho_perturb;             // magnitude of the density perurbation
 double perturb_k;               // wavenumber of most unstable mode (1/m)
@@ -69,12 +70,9 @@ bool compute_BPE;               // Compute background potential energy?
 bool compute_internal_to_BPE;   // Compute BPE gained from internal energy?
 bool compute_stresses_top;      // Compute top surface stresses?
 bool compute_stresses_bottom;   // Compute bottom surface stresses?
-bool compute_point_ts = true;
 bool write_pressure;            // Write the pressure field?
 int iter = 0;                   // Iteration counter
-double x_loc = 0.5;
 
-const int z_loc_size = 3;
 // Maximum squared buoyancy frequency
 double N2_max;
 
@@ -85,22 +83,17 @@ class userControl : public BaseCase {
         // Grid and topography arrays
         Array<double,1> xx, yy, zz;     // 1D grid vectors
         DTArray *Hprime;                // derivative of topography vector
-		
-//		z_locs = 0.1, 0.15, 0.2;         // Arrays and operators for derivatives
+
+        // Arrays and operators for derivatives
         Grad * gradient_op;
         DTArray *temp1, *dxdydz;
-        DTArray *z_locs;
+
         // Timing variables (for outputs and measuring time steps)
         int plot_number;        // plot output number
         double next_plot;       // time of next output write
         double comp_duration;   // clock time since computation began
         double clock_time;      // current clock time
 
-		z_locs = alloc_array(z_loc_size);
-		*z_locs[0] = 0.1; 
-		*z_locs[1] = 0.15;
-		*z_locs[2] = 0.2;
-		
         // Size of domain
         double length_x() const { return Lx; }
         double length_y() const { return Ly; }
@@ -124,8 +117,7 @@ class userControl : public BaseCase {
         double get_diffusivity(int t_num) const {
             return kappa_rho;
         }
-		
-		
+
         // Temporal parameters
         double init_time() const { return initial_time; }
         int get_restart_sequence() const { return restart_sequence; }
@@ -185,13 +177,16 @@ class userControl : public BaseCase {
                 rho += -0.5*delta_rho * tanh((zz(kk)-rho_loc)/dz_rho);
             } else {
                 // Density configuration
-                rho = rho_perturb * delta_rho *
-                    cos(perturb_k*xx(ii)) * pow(cosh((zz(kk)-rho_loc)/dz_rho),-2);
-                // Write the array
-                write_array(rho,"rho",plot_number);
+				rho = rho_perturb * delta_rho *
+					cos(perturb_k*xx(ii)) * pow(cosh((zz(kk)-rho_loc)/dz_rho),-2);
 
                 // add the background stratification
+				// rho += -0.5*delta_rho * tanh((zz(kk)-rho_loc)/dz_rho);
+				// or as a perturbation to eta
+				//rho=rho_perturb*cos(perturb_k*xx(ii));
                 rho += -0.5*delta_rho * tanh((zz(kk)-rho_loc)/dz_rho);
+                // Write the array
+                write_array(rho,"rho",plot_number);
             }
         }
 
@@ -298,7 +293,7 @@ class userControl : public BaseCase {
             // total mass (tracers[RHO] is non-dimensional density)
             double max_rho = psmax(max(abs(*tracers[RHO])));
             double mass = pssum(sum(rho_0*(1+(*tracers[RHO]))*(*dxdydz)));
-			
+
             if (master()) {
                 // add diagnostics to buffers
                 string header, line;
@@ -362,9 +357,7 @@ class userControl : public BaseCase {
             if ( compute_stresses_bottom ) {
                 stresses_bottom(u, v, w, *Hprime, *temp1, gradient_op, grid_type, mu, time, iter, restarting);
             }
-			if ( compute_point_ts ) {
-				point_ts(*tracers[RHO], xx, zz, z_locs, x_loc, time, iter, restarting);
-			}
+
             /* Write to disk if at correct time */
             if ((time - next_plot) > -1e-6) {
                 plot_number++;
@@ -374,9 +367,11 @@ class userControl : public BaseCase {
                 write_array(w,"w",plot_number);
                 if (Ny > 1)
                     write_array(v,"v",plot_number);
+                // write the density
+                write_array(*tracers[RHO],"rho",plot_number);
                 // write the perturbation density
-                *temp1 = +0.5*delta_rho*tanh((zz(kk)-rho_loc)/dz_rho) + (*tracers[RHO]);
-                write_array(*temp1,"rho",plot_number);
+				// *temp1 = +0.5*delta_rho*tanh((zz(kk)-rho_loc)/dz_rho) + (*tracers[RHO]);
+				// write_array(*temp1,"rho",plot_number);
                 if (write_pressure)
                     write_array(pressure,"p",plot_number);
                 // update next plot time
