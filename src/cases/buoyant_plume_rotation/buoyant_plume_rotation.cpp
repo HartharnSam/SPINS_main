@@ -1,3 +1,4 @@
+/* cases/buoyant_plume_rotation/buoyant_plume_rotation.cpp */
 /* cases/buoyant_plume/buoyant_plume.cpp */
 /* Script for buoyant plume forced by surface conditions :
  * zero initial velocity (with white noise)
@@ -45,7 +46,7 @@ const int RHO = 0;
 // Problem parameters
 double rho_bot;                  // Temperature at the bottom boundary of the domain (Deg C)
 double rho_top;                  // Temperature at the top boundary of the domain (Deg C)      
-double h_pyc;                    // Thickness of thin bounary layer at surface (m) 
+double t_init;                    // Thickness of thin bounary layer at surface (m) 
 
 // Topography parameters
 /* This casefile can handle a Gaussian bump if that is useful to the problem */
@@ -93,7 +94,7 @@ class userControl : public BaseCase {
         DTArray *zgrid;                 // Full grid fields
         Array<double,1> xx, yy, zz;     // 1D grid vectors
         Array<double,1> topo;           // topography vector
-        DTArray *Hprime;                // derivative of topography vector
+		DTArray *Hprime;                // derivative of topography vector
 
         // Arrays and operators for derivatives
         Grad * gradient_op;
@@ -108,6 +109,10 @@ class userControl : public BaseCase {
         double comp_duration;   // clock time since computation began
         double clock_time;      // current clock time
         
+		//
+		double d_ek;
+		double v_gi;	
+		
         // Size of domain
         double length_x() const { return Lx; }
         double length_y() const { return Ly; }
@@ -181,8 +186,10 @@ class userControl : public BaseCase {
                 init_vels_dump(u, v, w);
             } else{
                 //Start from a motionless state
-                u = 0;
-                v = 0;
+				d_ek = sqrt(2*visco/abs(rot_f));
+				v_gi = -(rho_top-rho_bot)*(g*sin(slope*M_PI/180))/rot_f;
+                u = v_gi*exp(-(Lz-zz(kk))/d_ek)*sin((Lz-zz(kk))/d_ek);
+                v = v_gi*(-(1+erf((zz(kk)-Lz)/sqrt(4*kappa*t_init))) + exp(-(Lz-zz(kk))/d_ek)*cos((Lz-zz(kk))/d_ek));
                 w = 0;
                 // Add a random perturbation to trigger any 3D instabilities
                 int myrank;
@@ -237,8 +244,8 @@ class userControl : public BaseCase {
 				
             } else {
                 // Density configuration
-				
-				rho = rho_top+(0.5*(rho_bot-rho_top)*(1-tanh((zz(kk)-(Lz-h_pyc))/(h_pyc/2))));
+				rho = (rho_top-rho_bot)*(erf((zz(kk)-Lz)/sqrt(4*kappa*t_init))) + rho_top;
+				//:rho_top+(0.5*(rho_bot-rho_top)*(1-tanh((zz(kk)-(Lz-h_pyc))/(h_pyc/2))));
 
                 // Important! if mapped, and rho depends on z
                 // then (*zgrid)(ii,jj,kk), must be used in stead of zz(kk)
@@ -263,9 +270,9 @@ class userControl : public BaseCase {
               Must be written as: Material Derivative + pressure gradient - Laplacian = u_f etc. */
             //If no forcing is supplied, make sure to explicitly write u_f = 0; etc etc
             //u_f = (+rot_f*v)
-			u_f = +g*(*tracers[RHO])*sin(slope*M_PI/180) + (+rot_f*v*cos(slope*M_PI/180));
-            v_f = -rot_f*(u*cos(slope*M_PI/180) - w*sin(slope*M_PI/180));
-            w_f = -g*(*tracers[RHO])*cos(slope*M_PI/180) - rot_f*v*sin(slope*M_PI/180);
+    	    u_f = -g*(*tracers[RHO])*sin(slope*M_PI/180) + (rot_f*v*cos(slope*M_PI/180));
+            v_f = -rot_f*((u*cos(slope*M_PI/180)-(w*sin(slope*M_PI/180))));
+            w_f = -g*(*tracers[RHO])*cos(slope*M_PI/180)-rot_f*(v*sin(slope*M_PI/180));
             
             *tracers_f[RHO] = 0;
             /* Impose tracer boundary conditions */
@@ -552,7 +559,7 @@ int main(int argc, char ** argv) {
     option_category("Problem parameters");
     add_option("rho_bot",&rho_bot,"Initial bottom temperature");
     add_option("rho_top",&rho_top,"Initial top temperature");
-    add_option("h_pyc",&h_pyc,"Pycnocline thcikness");
+    add_option("t_init",&t_init,"Initialisation density time");
 
     option_category("Temporal options");
     add_option("final_time",&final_time,"Final time");
