@@ -190,6 +190,11 @@ class BaseCase {
       void stresses_bottom(TArrayn::DTArray & u, TArrayn::DTArray & v, TArrayn::DTArray & w,
               TArrayn::DTArray & Hprime, TArrayn::DTArray & temp, TArrayn::Grad * gradient_op,
               const string * grid_type, const double mu, double time, int itercount, bool restarting);
+<<<<<<< HEAD
+=======
+	  //void point_ts(TArrayn::DTArray & rho, TArrayn::DTArray & xx,
+        //TArrayn::DTArray & zz, const blitz::Array<double, 1> & z_locs, double x_locs, double time, int itercount, bool restarting);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 };
 
 #include "BaseCase_impl.cc" // Include the implementation of the add_diagnostic template

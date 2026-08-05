@@ -48,7 +48,14 @@ double rho_bot;                  // Temperature at the bottom boundary of the do
 double rho_top;                  // Temperature at the top boundary of the domain (Deg C)      
 double h_pyc;                    // Thickness of thin bounary layer at surface (m) 
 double pyc_perc; 				 // Percentage of total depth the pycnocline sits at [0-1]
+<<<<<<< HEAD
 double delta_u;					 // Initial horizontal velocity difference
+=======
+double h_u;                         // thickness of the velocity shear layer
+double zu_perc;                  // Percentage of total depth the velocity sits at [0-1]
+double delta_u;					 // Initial horizontal velocity difference
+double u0;
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 // Topography parameters
 /* This casefile can handle a Gaussian bump if that is useful to the problem */
 double hill_height;             // height of hill (m)
@@ -186,7 +193,11 @@ class userControl : public BaseCase {
 				if ( pyc_perc == 1 ) {
 					u = 0.5*delta_u*tanh((zz(kk)-(Lz-h_pyc))/(h_pyc/2));
 				} else {
+<<<<<<< HEAD
 					u = 0.5*delta_u*tanh((zz(kk)-(Lz*(1-pyc_perc)))/(h_pyc/2));
+=======
+					u = 0.5*delta_u*tanh((zz(kk)-(Lz*(1-zu_perc)))/(h_u/2))-u0;
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 				}
                 v = 0;
                 w = 0;
@@ -571,9 +582,18 @@ int main(int argc, char ** argv) {
     add_option("rho_bot",&rho_bot,"Initial bottom temperature");
     add_option("rho_top",&rho_top,"Initial top temperature");
     add_option("h_pyc",&h_pyc,"Pycnocline thcikness");
+<<<<<<< HEAD
 	add_option("pyc_perc",&pyc_perc,"Percentage of total depth the pycnocline sits at [0-1]");
 	add_option("delta_u",&delta_u,"Initial horizontal velocity difference");
 
+=======
+    add_option("h_u",&h_u,"velocity interface thickness"); 
+	add_option("pyc_perc",&pyc_perc,"Percentage of total depth the pycnocline sits at [0-1]");
+    add_option("zu_perc",&zu_perc, "Percentage of total depth the velocity interface sits at [0-1]");
+	add_option("delta_u",&delta_u,"Initial horizontal velocity difference");
+    add_option("u0",&u0,"Far field velocity");
+    
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
     option_category("Temporal options");
     add_option("final_time",&final_time,"Final time");
     add_option("plot_interval",&plot_interval,"Time between writes");

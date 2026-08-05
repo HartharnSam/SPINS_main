@@ -1,11 +1,17 @@
 /* cases/buoyant_plume/buoyant_plume.cpp */
 /* Script for buoyant plume forced by surface conditions :
+<<<<<<< HEAD
  * zero initial velocity (with white noise)
  * density based
  * Initial condition thin stratified layer at surface 
  * Density forcing at the upper and lower boundary at fixed density 
  * Rotation optional implemented for tilt
  */
+=======
+ * zero initial velocity
+ * density based
+ * Initial thin stratified layer at surface */
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
 /* ------------------ Top matter --------------------- */
 
@@ -46,7 +52,11 @@ const int RHO = 0;
 double rho_bot;                  // Temperature at the bottom boundary of the domain (Deg C)
 double rho_top;                  // Temperature at the top boundary of the domain (Deg C)      
 double h_pyc;                    // Thickness of thin bounary layer at surface (m) 
+<<<<<<< HEAD
 
+=======
+double z_pyc;
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 // Topography parameters
 /* This casefile can handle a Gaussian bump if that is useful to the problem */
 double hill_height;             // height of hill (m)
@@ -228,6 +238,7 @@ class userControl : public BaseCase {
         void init_tracers(vector<DTArray *> & tracers) {
             if (master()) fprintf(stdout,"Initializing tracers\n");
             DTArray & rho = *tracers[RHO]; 
+<<<<<<< HEAD
 			
             if (restarting and !restart_from_dump) {
                 init_tracer_restart("rho",rho);
@@ -239,6 +250,22 @@ class userControl : public BaseCase {
                 // Density configuration
 				
 				rho = rho_top+(0.5*(rho_bot-rho_top)*(1-tanh((zz(kk)-(Lz-h_pyc))/(h_pyc/2))));
+=======
+            if (restarting and !restart_from_dump) {
+                init_tracer_restart("rho",rho);
+            } else if (restarting and restart_from_dump) {
+                init_tracer_dump("rho",rho);
+            } else {
+                //Here, we initialize with a linear stratification.
+                
+                //Below is an initial linear stratification
+                //heat = T_bot + (T_top-T_bot)/Lz*zz(kk) + 0*ii + 0*jj;
+                
+                //Below is a uniform temperature (the bottom temperature). This allows the boundaries to drive the motion completely. 
+                //o = rho_bot/rho_0;
+                //lta_rho = rho_bot-rho_top;
+                rho = rho_top+(0.5*(rho_bot-rho_top)*(1-tanh((zz(kk)-(Lz-z_pyc))/(h_pyc))));
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
                 // Important! if mapped, and rho depends on z
                 // then (*zgrid)(ii,jj,kk), must be used in stead of zz(kk)
@@ -262,10 +289,24 @@ class userControl : public BaseCase {
             /*Forcing for u,v, and w respectively. 
               Must be written as: Material Derivative + pressure gradient - Laplacian = u_f etc. */
             //If no forcing is supplied, make sure to explicitly write u_f = 0; etc etc
+<<<<<<< HEAD
             //u_f = (+rot_f*v)
 			u_f = +g*(*tracers[RHO])*sin(slope*M_PI/180) + (+rot_f*v*cos(slope*M_PI/180));
             v_f = -rot_f*(u*cos(slope*M_PI/180) - w*sin(slope*M_PI/180));
             w_f = -g*(*tracers[RHO])*cos(slope*M_PI/180) - rot_f*v*sin(slope*M_PI/180);
+=======
+            u_f = (+rot_f*v)+g*(*tracers[RHO])*sin(slope*M_PI/180);
+            v_f = -rot_f*u;
+            
+            //Below is a linear equation of state
+            //w_f = -g/rho_0*(alpha* (*tracers[HEAT]) );
+            
+            //Below is a quadratic equation of state
+            w_f = -g*(*tracers[RHO])*cos(slope*M_PI/180);
+
+            // Thermal Forcing, with evolved temperature considered as a perturbation about a linear state
+            //*tracers_f[HEAT] = -w*(T_top - T_bot)/Lz; 
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
             
             *tracers_f[RHO] = 0;
             /* Impose tracer boundary conditions */
@@ -553,6 +594,10 @@ int main(int argc, char ** argv) {
     add_option("rho_bot",&rho_bot,"Initial bottom temperature");
     add_option("rho_top",&rho_top,"Initial top temperature");
     add_option("h_pyc",&h_pyc,"Pycnocline thcikness");
+<<<<<<< HEAD
+=======
+    add_option("z_pyc",&z_pyc,"Pycnocline Depth");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
     option_category("Temporal options");
     add_option("final_time",&final_time,"Final time");
@@ -641,7 +686,11 @@ int main(int argc, char ** argv) {
     double startup_time = compute_start_time - real_start_time;
 
     if (master()) {
+<<<<<<< HEAD
         fprintf(stdout,"Buoyant Plume problem\n");
+=======
+        fprintf(stdout,"Rayleigh Benard problem\n");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
         fprintf(stdout,"Using a %f x %f x %f grid of %d x %d x %d points\n",Lx,Ly,Lz,Nx,Ny,Nz);
         fprintf(stdout,"g = %f, rot_f = %f, rho_0 = %f\n",g,rot_f,rho_0);
         fprintf(stdout,"Time between plots: %g s\n",plot_interval);

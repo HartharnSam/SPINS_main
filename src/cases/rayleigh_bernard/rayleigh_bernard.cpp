@@ -55,6 +55,10 @@ double final_time;              // Final simulation time (s)
 double plot_interval;           // Time between field writes (s)
 double dt_max;                  // maximum time step (s)
                                   
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 // Restarting options
 bool restarting;                // are you restarting?
 double initial_time;            // initial start time of simulation is restarting

@@ -255,7 +255,11 @@ class userControl : public BaseCase {
                 // then (*zgrid)(ii,jj,kk), must be used in stead of zz(kk)
 
                 // Tracer
+<<<<<<< HEAD
                 dye = 0.5*(1.0-tanh(((*zgrid)(ii,jj,kk) - (topo(ii)+dye_thickness+MinZ))/dye_halfwidth));
+=======
+                dye = -0.5*(tanh(((*zgrid)(ii,jj,kk) - (dye_thickness+MinZ))/dye_halfwidth));
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
                 // Write the array
                 write_array(rho,"rho",plot_number);
@@ -542,9 +546,15 @@ int main(int argc, char ** argv) {
     add_option("hill_slope",&hill_slope,"Slope of hill");
     add_option("hill_trans",&hill_trans,"Hill adjustment parameter");
     add_option("hill_end_dist",&hill_end_dist,"Hill end location");
+<<<<<<< HEAD
     add_option("amp", &amp, "Amplitude of roughness");
     add_option("frq", &frq, "Frequency of roughness");
     add_option("R_s", &R_s, "Spread of roughness");
+=======
+    add_option("amp",&amp,"Amplitude of roughness");
+    add_option("frq",&frq,"Frequency of roughness");
+    add_option("R_s",&R_s,"Spread of roughness");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
     option_category("Physical parameters");
     add_option("g",&g,9.81,"Gravitational acceleration");

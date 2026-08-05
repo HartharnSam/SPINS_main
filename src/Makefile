@@ -8,7 +8,11 @@ include VERSION
 
 
 # Compile with debugging flags
+<<<<<<< HEAD
 DEBUG?=false
+=======
+DEBUG?=true
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 # Compile with optimizations
 OPTIM?=true
 # Compile with extra optimizations that may require significantly

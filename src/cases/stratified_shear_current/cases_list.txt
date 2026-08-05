@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 casename,  z_bc,  pyc_perc, rho_dir_bc, delta_u,  slope, final_time
 classic_shear,    FREE_SLIP, 0.5,  false,   0.3617,  0, 100
 stratified_shear_nr_sb1,FREE_SLIP, 0.6,  false,   0.3617,  0, 100
@@ -8,3 +9,15 @@ tlt_stratified_shear_nr_sb1,FREE_SLIP, 0.95,  false,   0.3617,  2, 100
 tlt_stratified_shear_nr_nsb1,NO_SLIP, 0.95,  false,   0.3617,  2, 100
 tlt_stratified_shear_nr_ns_dirb1,NO_SLIP, 0.95,  true,   0.3617,  2, 100
 tlt_stratified_shear_nr_ns_dirb2,NO_SLIP, 1,  true,   0,  2, 600
+=======
+casename,  z_bc,  pyc_perc, rho_dir_bc, delta_u,  slope, final_time
+classic_shear,    FREE_SLIP, 0.5,  false,   0.3617,  0, 100
+stratified_shear_nr_sb1,FREE_SLIP, 0.6,  false,   0.3617,  0, 100
+stratified_shear_nr_sb1,FREE_SLIP, 0.8,  false,   0.3617,  0, 100
+stratified_shear_nr_sb1,FREE_SLIP, 0.9,  false,   0.3617,  0, 100
+stratified_shear_nr_sb1,FREE_SLIP, 0.95,  false,   0.3617,  0, 100
+tlt_stratified_shear_nr_sb1,FREE_SLIP, 0.95,  false,   0.3617,  2, 100
+tlt_stratified_shear_nr_nsb1,NO_SLIP, 0.95,  false,   0.3617,  2, 100
+tlt_stratified_shear_nr_ns_dirb1,NO_SLIP, 0.95,  true,   0.3617,  2, 100
+tlt_stratified_shear_nr_ns_dirb1,NO_SLIP, 1,  true,   0,  2, 600
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5

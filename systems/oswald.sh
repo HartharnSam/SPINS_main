@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 #!/bin/bash
 
 # System-specific settings for belize.math.uwaterloo.ca
@@ -55,3 +58,7 @@ UMF_LIBDIR=
 BLAS_LIB=$LAPACK_LIB
 BLAS_LIBDIR=
 BLAS_INCDIR=
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5

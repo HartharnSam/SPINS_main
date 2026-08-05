@@ -38,7 +38,11 @@ string grid_type[3];
 double Ri, Ro;         // gravity accel (m/s^2), Coriolis frequency (s^-1), reference density (kg/m^3)
 double Re;                   // viscosity (m^2/s)
 double Sc;                   // Thermal diffusivity (m^2/s)
+<<<<<<< HEAD
 
+=======
+double mu;
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 // helpful constants
 const int Num_tracers = 1;      // number of tracers (density and dyes) 
 const int RHO = 0;
@@ -109,6 +113,10 @@ class userControl : public BaseCase {
         double length_y() const { return Ly; }
         double length_z() const { return Lz; }
 
+<<<<<<< HEAD
+=======
+	double v_gi;
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
         // Resolution in x, y, and z
         int size_x() const { return Nx; }
         int size_y() const { return Ny; }
@@ -191,7 +199,11 @@ class userControl : public BaseCase {
                         for (int k = u.lbound(thirdDim); k <= u.ubound(thirdDim); k++) {
                             u(i,j,k) += perturb*rnd.random();
                             w(i,j,k) += perturb*rnd.random();
+<<<<<<< HEAD
                             if (Ny > 1 || rot_f != 0)
+=======
+                            if (Ny > 1 || Ro != 0)
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                                 v(i,j,k) += perturb*rnd.random();
                         }
                     }
@@ -310,11 +322,19 @@ class userControl : public BaseCase {
             /* Calculate and write out useful information */
             
              // Energy (PE assumes density is density anomaly)
+<<<<<<< HEAD
             double ke_x = 0, ke_y = 0, ke_z = 0; rho_0 = 1;
             if ( Nx > 1 ) {
                 ke_x = pssum(sum(0.5*rho_0*(u*u)*(*dxdydz)));
             }
             if (Ny > 1 || rot_f != 0) {
+=======
+            double ke_x = 0, ke_y = 0, ke_z = 0, rho_0 = 1;
+            if ( Nx > 1 ) {
+                ke_x = pssum(sum(0.5*rho_0*(u*u)*(*dxdydz)));
+            }
+            if (Ny > 1 || Ro != 0) {
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                 ke_y = pssum(sum(0.5*rho_0*(v*v)*(*dxdydz)));
             }
             if ( Nz > 1 ) {
@@ -403,7 +423,11 @@ class userControl : public BaseCase {
                     add_diagnostic("Max_u", max_u,  header, line);
                     add_diagnostic("KE_x", ke_x,    header, line);
                 }
+<<<<<<< HEAD
                 if (Ny > 1 || rot_f != 0) {
+=======
+                if (Ny > 1 || Ro != 0) {
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                     add_diagnostic("Max_v", max_v,  header, line);
                     add_diagnostic("KE_y", ke_y,    header, line);
                 }
@@ -450,7 +474,11 @@ class userControl : public BaseCase {
                 // Write the arrays
                 write_array(u,"u",plot_number);
                 write_array(w,"w",plot_number);
+<<<<<<< HEAD
                 if (Ny > 1 || rot_f != 0)
+=======
+                if (Ny > 1 || Ro != 0)
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                     write_array(v,"v",plot_number);
                 write_array(*tracers[RHO],"rho",plot_number);
                 // write_array(*tracers[TRCR],"tracer",plot_number);
@@ -543,6 +571,10 @@ int main(int argc, char ** argv) {
     add_option("rho_bot",&rho_bot,"Initial bottom temperature");
     add_option("rho_top",&rho_top,"Initial top temperature");
     add_option("t_init",&t_init,"Initialisation density time");
+<<<<<<< HEAD
+=======
+    add_option("slope",&slope,"Domain tilt angle (degrees");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
     option_category("Temporal options");
     add_option("final_time",&final_time,"Final time");
@@ -608,7 +640,11 @@ int main(int argc, char ** argv) {
     /* ------------------ Derived parameters --------------------- */
 
     // Dynamic viscosity
+<<<<<<< HEAD
     mu = visco*rho_0;
+=======
+    mu = 1/(Sc*Re);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
     // Maximum buoyancy frequency (squared) if the initial stratification was stable
     // Maximum time step
     if (dt_max == 0.0) {

@@ -33,12 +33,20 @@ string grid_type[3];
 double g, rot_f, rho_0;         // gravity accel (m/s^2), Coriolis frequency (s^-1), reference density (kg/m^3)
 double visco;                   // viscosity (m^2/s)
 double mu;                      // dynamic viscosity (kg/(m·s))
+<<<<<<< HEAD
 double kappa_rho;               // diffusivity of density (m^2/s)
 double kappa_tracer;            // diffusivity of tracer (m^2/s)
 // helpful constants
 const int Num_tracers = 2;      // number of tracers (density and dyes)
 const int RHO = 0;              // index for rho
 const int TRCR = 1;             // index for rho
+=======
+double kappa;               // diffusivity of density (m^2/s)
+
+// helpful constants
+const int Num_tracers = 1;      // number of tracers (density and dyes)
+const int RHO = 0;              // index for rho
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
 // Stratification parameters
 double delta_rho;               // change in density (kg/L)
@@ -50,9 +58,12 @@ double h_adj_halfwidth;         // pycnocline half-width in adjusted region (m)
 // Horizontal stratification parameters
 double delta_x;                 // horizontal transition length (m)
 double L_adj;                   // Width of mixed region (m)
+<<<<<<< HEAD
 // Tracer parameters
 double dye_thickness;           // thickness of the layer of tracer
 double dye_halfwidth;           // half-width of the dye transition length
+=======
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
 // Topography parameters
 double hill_height;             // height of hill (m)
@@ -133,12 +144,16 @@ class userControl : public BaseCase {
         double get_rot_f() const { return rot_f; }
         double get_visco() const { return visco; }
         double get_diffusivity(int t_num) const {
+<<<<<<< HEAD
             switch (t_num) {
                 case RHO:
                     return kappa_rho;
                 case TRCR:
                     return kappa_tracer;
             }
+=======
+            return kappa;                
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
         }
 
         // Temporal parameters
@@ -232,6 +247,7 @@ class userControl : public BaseCase {
         void init_tracers(vector<DTArray *> & tracers) {
             if (master()) fprintf(stdout,"Initializing tracers\n");
             DTArray & rho = *tracers[RHO];
+<<<<<<< HEAD
             DTArray & dye = *tracers[TRCR];
             
             if (restarting and !restart_from_dump) {
@@ -240,6 +256,13 @@ class userControl : public BaseCase {
             } else if (restarting and restart_from_dump) {
                 init_tracer_dump("rho",rho);
                 init_tracer_dump("tracer",dye);
+=======
+            
+            if (restarting and !restart_from_dump) {
+                init_tracer_restart("rho",rho);
+            } else if (restarting and restart_from_dump) {
+                init_tracer_dump("rho",rho);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
             } else {
                 // background stratification
                 rho =  -0.5*delta_rho*tanh(((*zgrid)(ii,jj,kk)-pyc_loc)/h_halfwidth);
@@ -250,12 +273,17 @@ class userControl : public BaseCase {
                 // Important! if mapped, and rho depends on z
                 // then (*zgrid)(ii,jj,kk), must be used in stead of zz(kk)
 
+<<<<<<< HEAD
                 // Tracer
                 dye = 0.5*(1.0-tanh(((*zgrid)(ii,jj,kk) - (topo(ii)+dye_thickness+MinZ))/dye_halfwidth));
 
                 // Write the array
                 write_array(rho,"rho",plot_number);
                 write_array(dye,"tracer",plot_number);
+=======
+                // Write the array
+                write_array(rho,"rho",plot_number);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
             }
         }
 
@@ -267,7 +295,10 @@ class userControl : public BaseCase {
             v_f = -rot_f*u;
             w_f = -g*(*tracers[RHO]);   // tracers[RHO] is defined as rho/rho_0
             *tracers_f[RHO] = 0;
+<<<<<<< HEAD
             *tracers_f[TRCR] = 0;
+=======
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
         }
 
         /* Basic analysis: compute secondary variables, and save fields and diagnostics */
@@ -333,7 +364,11 @@ class userControl : public BaseCase {
             // Conversion from internal energy to background potential energy
             double phi_i = 0;
             if (compute_internal_to_BPE) {
+<<<<<<< HEAD
                 compute_BPE_from_internal(phi_i, *tracers[RHO], kappa_rho, rho_0, g, Nz);
+=======
+                compute_BPE_from_internal(phi_i, *tracers[RHO], kappa, rho_0, g, Nz);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
             }
             // viscous dissipation
             double diss_tot = 0;
@@ -373,9 +408,15 @@ class userControl : public BaseCase {
             double max_w = psmax(max(abs(w)));
             double max_vel = psmax(max(sqrt(u*u + v*v + w*w)));
             double max_rho = psmax(max(abs(*tracers[RHO])));
+<<<<<<< HEAD
             double max_tracer = psmax(max(abs(*tracers[TRCR])));
             // total mass (tracers[RHO] is non-dimensional density)
             double mass = pssum(sum(rho_0*(1+(*tracers[RHO]))*(*dxdydz)));
+=======
+            //double max_tracer = psmax(max(abs(*tracers[TRCR])));
+            // total mass (tracers[RHO] is non-dimensional density)
+            double mass = pssum(sum(rho_0*((*tracers[RHO]))*(*dxdydz)));
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
             if (master()) {
                 // add diagnostics to buffers
@@ -385,7 +426,11 @@ class userControl : public BaseCase {
                 add_diagnostic("Time", time,            header, line);
                 add_diagnostic("Max_vel", max_vel,      header, line);
                 add_diagnostic("Max_density", max_rho,  header, line);
+<<<<<<< HEAD
                 add_diagnostic("Max_tracer", max_tracer,header, line);
+=======
+                //add_diagnostic("Max_tracer", max_tracer,header, line);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                 add_diagnostic("Mass", mass,            header, line);
                 add_diagnostic("PE_tot", pe_tot,        header, line);
                 if (compute_BPE) {
@@ -452,7 +497,11 @@ class userControl : public BaseCase {
                 if (Ny > 1 || rot_f != 0)
                     write_array(v,"v",plot_number);
                 write_array(*tracers[RHO],"rho",plot_number);
+<<<<<<< HEAD
                 write_array(*tracers[TRCR],"tracer",plot_number);
+=======
+                //write_array(*tracers[TRCR],"tracer",plot_number);
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
                 if (write_pressure)
                     write_array(pressure,"p",plot_number);
                 // update next plot time
@@ -482,7 +531,11 @@ class userControl : public BaseCase {
             write_array(v,"v.dump");
             write_array(w,"w.dump");
             write_array(*tracers[RHO],"rho.dump");
+<<<<<<< HEAD
             write_array(*tracers[TRCR],"tracer.dump");
+=======
+            //write_array(*tracers[TRCR],"tracer.dump");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
         }
 
         // Constructor: Initialize local variables
@@ -544,8 +597,12 @@ int main(int argc, char ** argv) {
     add_option("rot_f",&rot_f,0.0,"Coriolis parameter");
     add_option("rho_0",&rho_0,1000.0,"Reference density");
     add_option("visco",&visco,"Viscosity");
+<<<<<<< HEAD
     add_option("kappa_rho",&kappa_rho,"Diffusivity of density");
     add_option("kappa_tracer",&kappa_tracer,"Diffusivity of tracer");
+=======
+    add_option("kappa",&kappa,"Diffusivity of density");
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
     option_category("Problem parameters");
     add_option("delta_rho",&delta_rho,"Density difference");
@@ -555,8 +612,11 @@ int main(int argc, char ** argv) {
     add_option("h_adj_halfwidth",&h_adj_halfwidth,"Pycnocline half-width");
     add_option("delta_x",&delta_x,"Horizontal transition half-width");
     add_option("L_adj",&L_adj,"Width of collapse region");
+<<<<<<< HEAD
     add_option("dye_thickness",&dye_thickness,"dye thickness");
     add_option("dye_halfwidth",&dye_halfwidth,"dye half-width");
+=======
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 
     option_category("Temporal options");
     add_option("final_time",&final_time,"Final time");

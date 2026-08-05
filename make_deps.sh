@@ -75,7 +75,10 @@ else
 	fi
 	(tar -xzvf blitz_1.0.2.tar.gz > /dev/null) || (echo "Untar of Blitz FAILED"; exit 1);
 	pushd blitz-1.0.2
+<<<<<<< HEAD
 	find m4 -type l ! -exec test -e {} \; -delete
+=======
+>>>>>>> 7e000d9b5749e3baa192fd42f330c67527ae33f5
 	(autoreconf -vif && ./configure --prefix="$CWD" --disable-fortran "${BLITZ_OPTIONS}" > /dev/null) && \
 		(make lib > /dev/null) && \
 		pushd blitz && (make install > /dev/null) && popd  && \
